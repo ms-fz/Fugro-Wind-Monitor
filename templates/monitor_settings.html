@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring & Email Settings</title>
+
+    <style>
+        :root {
+            --bg: #f3f5f7;
+            --panel: #ffffff;
+            --text: #17212b;
+            --muted: #718096;
+            --border: #e2e8f0;
+            --blue: #2878c8;
+            --green: #16a36a;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        h1 { font-size: 25px; margin-top: 0; }
+        h2 { font-size: 17px; margin-top: 0; }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin: 16px 0 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        button, .back-link {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 6px;
+            background: var(--blue);
+            color: white;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .back-link {
+            background: #64748b;
+            margin-left: 8px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            background: #d9f5e8;
+            color: #087443;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .saved {
+            padding: 13px;
+            background: #d9f5e8;
+            color: #087443;
+            border-radius: 7px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .status {
+            color: var(--green);
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .panel { padding: 17px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <section class="panel">
+
+        <h1>Monitoring & Email Settings</h1>
+
+        <div class="subtitle">
+            Configure wind data expiry monitoring and email notifications.
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if saved_at_display %}
+        <div class="saved">
+            <strong>Settings saved</strong><br>
+            Last saved: {{ saved_at_display }}<br>
+            SMTP password:
+            <span class="status">
+                {{ "Stored securely" if smtp_password_saved else "Not configured" }}
+            </span>
+        </div>
+        {% endif %}
+
+        <form method="POST">
+
+            <h2>SMTP Configuration</h2>
+
+            <label>SMTP Server</label>
+            <input
+                type="text"
+                name="smtp_server"
+                value="{{ settings.smtp_server }}"
+                placeholder="e.g. mail.example.com"
+                required
+            >
+
+            <label>SMTP Port</label>
+            <input
+                type="number"
+                name="smtp_port"
+                value="{{ settings.smtp_port }}"
+                min="1"
+                max="65535"
+                required
+            >
+
+            <label>Sender Email</label>
+            <input
+                type="email"
+                name="sender_email"
+                value="{{ settings.sender_email }}"
+                placeholder="sender@example.com"
+                required
+            >
+
+            <label>Receiver Email</label>
+            <input
+                type="email"
+                name="receiver_email"
+                value="{{ settings.receiver_email }}"
+                placeholder="receiver@example.com"
+                required
+            >
+
+            <label>SMTP Password</label>
+            <input
+                type="password"
+                name="smtp_password"
+                placeholder="{{ 'Leave blank to keep existing password' if smtp_password_saved else 'Enter SMTP password' }}"
+                autocomplete="new-password"
+            >
+
+            <div class="hint">
+                Password is stored securely in Windows Credential Manager.
+                Leave blank to retain the existing password.
+            </div>
+
+            <hr style="border:0;border-top:1px solid var(--border);margin:25px 0;">
+
+            <h2>Monitoring Configuration</h2>
+
+            <label>Data Expiry Threshold (Minutes)</label>
+            <input
+                type="number"
+                name="data_expiry_minutes"
+                value="{{ settings.data_expiry_minutes }}"
+                min="1"
+                max="10080"
+                required
+            >
+
+            <div class="hint">
+                An alert will be triggered when wind data is older than this threshold.
+            </div>
+
+            <button type="submit">Save Settings</button>
+
+        </form>
+
+        <form method="POST" action="/test-email">
+            <button type="submit" style="background:#16a36a;">
+                Send Test Email
+            </button>
+
+            <a href="/" class="back-link">Back to Dashboard</a>
+        </form>
+
+    </section>
+
+</div>
+</body>
+</html>

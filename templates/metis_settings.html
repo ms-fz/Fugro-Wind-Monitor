@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metis Access Settings</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            background: #101827;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 520px;
+            margin: auto;
+            padding: 30px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .description {
+            color: #94a3b8;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin: 22px 0 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            background: #0f172a;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            background: #0d9488;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0f766e;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 22px;
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            background: #334155;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Metis Access Settings</h2>
+
+    <p class="description">
+        Configure your Fugro Metis login credentials.
+        Credentials will be stored securely in Windows Credential Manager.
+    </p>
+
+
+    {% if credentials_saved %}
+    <div style="
+        background: rgba(16, 185, 129, 0.10);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        border-radius: 8px;
+        padding: 14px;
+        margin: 18px 0;
+    ">
+        <div style="display: flex; align-items: center; gap: 9px;">
+            <span style="color: #10b981; font-size: 20px;">●</span>
+            <strong style="color: #10b981;">Metis credentials saved</strong>
+        </div>
+
+        <div style="margin-top: 8px; font-size: 13px; color: #aab7c8;">
+            {% if saved_at_display %}
+                Last saved: {{ saved_at_display }}
+            {% else %}
+                Previously saved. Save your credentials again to record the date and time.
+            {% endif %}
+        </div>
+
+        <div style="margin-top: 5px; font-size: 12px; color: #aab7c8;">
+            Securely stored in Windows Credential Manager.
+        </div>
+    </div>
+    {% else %}
+    <div style="
+        background: rgba(245, 158, 11, 0.08);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        border-radius: 8px;
+        padding: 14px;
+        margin: 18px 0;
+    ">
+        <strong style="color: #f59e0b;">No Metis credentials saved yet</strong>
+        <div style="margin-top: 5px; font-size: 12px; color: #aab7c8;">
+            Please enter your Metis username and password below.
+        </div>
+    </div>
+    {% endif %}
+
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/metis-settings">
+
+        <label for="username">Metis Username</label>
+        <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Enter Metis username"
+            autocomplete="username"
+            required
+        >
+
+        <label for="password">Metis Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter Metis password"
+            autocomplete="new-password"
+            required
+        >
+
+        <button type="submit">Save Credentials</button>
+
+    </form>
+
+    <a href="/" class="back-link">← Back to Wind Dashboard</a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,606 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fugro Metis — Wind at 160 m</title>
+
+    <style>
+        :root {
+            --bg: #f3f5f7;
+            --panel: #ffffff;
+            --text: #17212b;
+            --muted: #718096;
+            --border: #e2e8f0;
+            --green: #16a36a;
+            --green-bg: #d9f5e8;
+            --red: #dc4545;
+            --red-bg: #fde1e1;
+            --grey: #a0aab5;
+            --grey-bg: #e9edf1;
+            --blue: #2878c8;
+        }
+
+        body.dark {
+            --bg: #111820;
+            --panel: #1b2631;
+            --text: #edf2f7;
+            --muted: #a0aec0;
+            --border: #344250;
+            --green-bg: #174b39;
+            --red-bg: #542d32;
+            --grey-bg: #35404a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+            transition: background .2s, color .2s;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0 0 7px;
+            font-size: 25px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button, .link-button {
+            border: 1px solid var(--border);
+            background: var(--panel);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        button:hover, .link-button:hover {
+            border-color: var(--blue);
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        h2 {
+            font-size: 17px;
+            margin: 0;
+        }
+
+        .legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+        }
+
+        .matrix-wrap {
+            overflow-x: auto;
+        }
+
+        .matrix {
+            min-width: 950px;
+        }
+
+        .hour-header, .day-row {
+            display: grid;
+            grid-template-columns: 105px repeat(24, minmax(25px, 1fr));
+            gap: 4px;
+            align-items: center;
+        }
+
+        .hour-header {
+            margin-bottom: 8px;
+            color: var(--muted);
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .day-row {
+            margin-bottom: 8px;
+        }
+
+        .day-label {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .day-label small {
+            display: block;
+            color: var(--muted);
+            font-weight: normal;
+            margin-top: 3px;
+        }
+
+        .hour-cell {
+            height: 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: transform .12s, border .12s;
+        }
+
+        .hour-cell:hover, .hour-cell.selected {
+            transform: scale(1.12);
+            border: 2px solid var(--text);
+        }
+
+        .hour-cell.ok { background: var(--green); }
+        .hour-cell.inactive { background: var(--red); }
+        .hour-cell.no_data { background: var(--grey-bg); border-color: var(--border); }
+        .hour-cell.future { background: transparent; border: 1px dashed var(--border); }
+
+        .inspector {
+            margin-top: 18px;
+            padding: 15px;
+            border-radius: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            min-height: 75px;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .inspector strong {
+            color: var(--text);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 19px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .status-normal { color: var(--green); }
+        .status-outdated { color: var(--red); }
+        .status-unknown { color: var(--muted); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .tag-normal {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .tag-outdated {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        .tag-other {
+            background: var(--grey-bg);
+            color: var(--muted);
+        }
+
+        .empty {
+            color: var(--muted);
+            text-align: center;
+            padding: 24px;
+        }
+
+        footer {
+            color: var(--muted);
+            text-align: center;
+            font-size: 11px;
+            padding: 10px;
+        }
+
+        @media (max-width: 800px) {
+            body { padding: 12px; }
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            h1 { font-size: 21px; }
+            .panel { padding: 14px; }
+        }
+
+        @media (max-width: 420px) {
+            .stats { grid-template-columns: 1fr 1fr; }
+            .stat-value { font-size: 16px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Fugro Metis — Wind at 160 m</h1>
+            <div class="subtitle">
+                Project: SWLB106<br>
+                Wind Time Series · 7-Day Hourly Capture Monitor (UTC+08:00)
+            </div>
+        </div>
+
+        <div class="actions">
+            <button onclick="toggleTheme()">☾ Theme</button>
+            <button onclick="window.location.reload()">↻ Refresh</button>
+            <a class="link-button" href="https://metis.fugro.com/" target="_blank">
+                Open Metis ↗
+            </a>
+            <a href="/metis-settings" style="display:inline-block; margin-left:10px; padding:10px 16px; background:#0d9488; color:white; text-decoration:none; border-radius:6px; font-size:14px;">
+                Metis Access Settings
+            </a>
+            <a href="/monitor-settings" style="display:inline-block; margin-left:10px; padding:10px 16px; background:#2878c8; color:white; text-decoration:none; border-radius:6px; font-size:14px;">
+                Monitoring & Email Settings
+            </a>
+        </div>
+    </header>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="stat-label">Monitoring Status</div>
+            <div class="stat-value
+                {% if status == 'NORMAL' %}status-normal
+                {% elif status == 'OUTDATED' %}status-outdated
+                {% else %}status-unknown{% endif %}">
+                {{ status }}
+            </div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Latest Wind Speed</div>
+            <div class="stat-value">
+                {% if wind_speed is not none %}{{ wind_speed }} m/s{% else %}—{% endif %}
+            </div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Data Age</div>
+            <div class="stat-value">{{ data_age or '—' }}</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Latest Measurement</div>
+            <div class="stat-value" style="font-size:14px">
+                {{ measurement_time or '—' }}
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>7-Day Hourly Monitoring Matrix</h2>
+
+            <div class="legend">
+                <span class="legend-item">
+                    <span class="legend-dot" style="background:var(--green)"></span>
+                    Check OK at time
+                </span>
+                <span class="legend-item">
+                    <span class="legend-dot" style="background:var(--red)"></span>
+                    Check Outdated at time
+                </span>
+                <span class="legend-item">
+                    <span class="legend-dot" style="background:var(--grey-bg);border:1px solid var(--border)"></span>
+                    No Record
+                </span>
+                <span class="legend-item">
+                    <span class="legend-dot" style="border:1px dashed var(--muted)"></span>
+                    Upcoming
+                </span>
+            </div>
+        </div>
+
+        <div class="matrix-wrap">
+            <div class="matrix">
+                <div class="hour-header">
+                    <div>DATE</div>
+                    {% for hour in range(24) %}
+                        <div>{{ "%02d"|format(hour) }}</div>
+                    {% endfor %}
+                </div>
+
+                {% for day in weekly_matrix %}
+                <div class="day-row">
+                    <div class="day-label">
+                        {{ day.date_label }}
+                        {% if day.is_today %}<small>Today</small>{% endif %}
+                    </div>
+
+                    {% for slot in day.hours %}
+                    <div
+                        class="hour-cell {{ slot.status }}"
+                        data-day="{{ day.date }}"
+                        data-hour="{{ slot.hour }}"
+                        title="{{ day.date }} {{ '%02d'|format(slot.hour) }}:00 — {{ slot.status }}"
+                        onclick="showInspector(this)">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="inspector" id="inspector">
+            Select an hourly block to view its monitoring details.
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Latest Monitoring Details</h2>
+        </div>
+
+        <div style="font-size:13px;line-height:1.9">
+            <div><strong>Last Check:</strong> {{ check_time or '—' }}</div>
+            <div><strong>Measurement Time:</strong> {{ measurement_time or '—' }}</div>
+            <div><strong>Wind Speed:</strong>
+                {% if wind_speed is not none %}{{ wind_speed }} m/s{% else %}—{% endif %}
+            </div>
+            <div><strong>Wind Direction:</strong>
+                {% if wind_direction %}{{ wind_direction }}°{% else %}—{% endif %}
+            </div>
+            <div><strong>Details:</strong> {{ details or '—' }}</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Recent Checks & Notifications</h2>
+            <span class="subtitle">Latest database records</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Check Time</th>
+                        <th>Measurement Time</th>
+                        <th>Wind Speed</th>
+                        <th>Data Age</th>
+                        <th>Status</th>
+                        <th>Email Sent</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for record in history %}
+                    <tr>
+                        <td>{{ record[0] }}</td>
+                        <td>{{ record[1] or '—' }}</td>
+                        <td>
+                            {% if record[2] is not none %}
+                                {{ record[2] }} m/s
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>{{ record[4] or '—' }}</td>
+                        <td>
+                            {% if record[5] == 'NORMAL' %}
+                                <span class="tag tag-normal">NORMAL</span>
+                            {% elif record[5] == 'OUTDATED' %}
+                                <span class="tag tag-outdated">OUTDATED</span>
+                            {% else %}
+                                <span class="tag tag-other">{{ record[5] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ 'Yes' if record[6] else 'No' }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="empty">No monitoring records available yet.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        Fugro Metis Wind Monitoring · Local Dashboard · Auto-refresh every 30 seconds
+    </footer>
+</div>
+
+<script>
+    const weeklyMatrix = {{ weekly_matrix | tojson }};
+
+
+    function formatInspectorDateTime(value) {
+        if (!value) return '—';
+
+        const date = new Date(value);
+
+        if (isNaN(date.getTime())) return value;
+
+        return new Intl.DateTimeFormat('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+            timeZone: 'Asia/Kuala_Lumpur'
+        }).format(date);
+    }
+
+
+    function formatInspectorDataAge(value) {
+        if (!value) return '—';
+
+        const match = String(value).match(
+            /^(?:(\d+)\s+days?,\s*)?(\d+):(\d{2}):(\d{2}(?:\.\d+)?)$/
+        );
+
+        if (!match) return value;
+
+        const days = Number(match[1] || 0);
+        const hours = Number(match[2]);
+        const minutes = Number(match[3]);
+        const seconds = Number(match[4]);
+
+        const totalSeconds =
+            days * 86400 + hours * 3600 + minutes * 60 + seconds;
+
+        const totalMinutes = Math.floor(totalSeconds / 60);
+        const totalHours = Math.floor(totalMinutes / 60);
+        const remainingMinutes = totalMinutes % 60;
+
+        if (totalHours > 0) {
+            return `${totalHours} hours, ${remainingMinutes} minutes`;
+        }
+
+        if (totalMinutes > 0) {
+            return `${totalMinutes} minutes`;
+        }
+
+        return `${Math.floor(totalSeconds)} seconds`;
+    }
+
+    function showInspector(element) {
+        const dayDate = element.dataset.day;
+        const hour = Number(element.dataset.hour);
+
+        const day = weeklyMatrix.find(item => item.date === dayDate);
+        if (!day) return;
+
+        const slot = day.hours.find(item => item.hour === hour);
+        if (!slot) return;
+
+        document.querySelectorAll('.hour-cell.selected').forEach(cell => {
+            cell.classList.remove('selected');
+        });
+
+        element.classList.add('selected');
+
+        const statusNames = {
+            ok: 'CHECK OK AT TIME',
+            inactive: 'CHECK OUTDATED AT TIME',
+            no_data: 'NO RECORD',
+            future: 'UPCOMING'
+        };
+
+        let html = `<strong>${day.date_label} · ${String(hour).padStart(2, '0')}:00–${String(hour + 1).padStart(2, '0')}:00</strong>`;
+        html += `<br><strong>Status:</strong> ${statusNames[slot.status] || slot.status}`;
+
+        if (slot.record) {
+            const record = slot.record;
+
+            html += `<br><strong>Last Check:</strong> ${formatInspectorDateTime(record[0])}`;
+            html += `<br><strong>Measurement:</strong> ${formatInspectorDateTime(record[1])}`;
+            html += `<br><strong>Data Age:</strong> ${formatInspectorDataAge(record[2])}`;
+            html += `<br><strong>Email Sent:</strong> ${record[4] ? 'Yes' : 'No'}`;
+            html += `<br><strong>Details:</strong> ${record[5] || '—'}`;
+        } else if (slot.status === 'no_data') {
+            html += '<br>No monitoring record was collected during this hour.';
+        } else if (slot.status === 'future') {
+            html += '<br>This hour has not occurred yet.';
+        }
+
+        document.getElementById('inspector').innerHTML = html;
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark');
+    }
+
+    // Refresh the dashboard to load the latest database records.
+    setTimeout(() => {
+        window.location.reload();
+    }, 30000);
+</script>
+
+</body>
+</html>
